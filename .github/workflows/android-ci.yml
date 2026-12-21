@@ -23,6 +23,7 @@ jobs:
     timeout-minutes: 45
     env:
       MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
 
     steps:
       - name: Checkout
@@ -48,9 +49,16 @@ jobs:
       - name: Prepare CI-only Android config
         shell: bash
         run: |
-          # The real Firebase config is intentionally not committed to the repository.
-          # Provide a compile-time placeholder only when it is absent.
-          if [ ! -f app/google-services.json ]; then
+          # Materialize the Firebase config from the repository secret without
+          # printing its contents to the Actions log.
+          if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          fi
+
+          # If no Firebase config is available, keep CI buildable with a
+          # compile-time placeholder. If the config has no web OAuth client,
+          # provide the resource required by the current Google sign-in code.
+          if [ ! -f app/google-services.json ] || ! grep -q '"client_type"[[:space:]]*:[[:space:]]*3' app/google-services.json; then
             mkdir -p app/src/debug/res/values
             cat > app/src/debug/res/values/google-services-ci.xml <<'EOF'
           <resources>
@@ -59,11 +67,11 @@ jobs:
           EOF
           fi
 
-          # Use the repository secret when available; otherwise keep CI buildable
-          # with a placeholder. The real key is never printed in the logs.
+          # The real Maps key is supplied through the repository secret and
+          # is never printed in the logs.
           sed -i '/testInstrumentationRunner =/a\    manifestPlaceholders["MAPS_API_KEY"] = System.getenv("MAPS_API_KEY") ?: "ci-placeholder"' app/build.gradle.kts
 
-          # AI Studio's debug signing config expects this file at the repository root.
+          # The debug signing config expects this file at the repository root.
           if [ ! -f debug.keystore ]; then
             keytool -genkeypair -v \
               -keystore debug.keystore \

@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Sora Home</string>
+    <string name="tagline">家族の今を、透明につながる。</string>
+    <string name="login_google">Googleでログイン</string>
+    <string name="login_developer_mode">開発者モードで入る</string>
+    <string name="login_developer_hint">ログインせずに本番と同じ画面・操作を体験できます（マップはシミュレーション表示）</string>
+    <string name="nav_home">ホーム</string>
+    <string name="nav_calendar">カレンダー</string>
+    <string name="nav_map">マップ</string>
+    <string name="nav_notes">メモ</string>
+    <string name="nav_chat">チャット</string>
+    <string name="dev_mode_badge">開発者モード</string>
+    <string name="sim_map_badge">シミュレーションマップ</string>
+    <string name="location_channel_name">家族への位置情報共有</string>
+    <string name="location_channel_desc">バックグラウンドで家族グループへ現在地を自動更新します</string>
+    <string name="location_notification_title">Sora Home 位置情報を共有中</string>
+    <string name="location_notification_body">家族グループへ現在地を自動更新しています。アプリ内でいつでも停止できます。</string>
+</resources>

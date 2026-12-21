@@ -1,0 +1,6 @@
+{
+  "name": "Sora Home",
+  "description": "Apple風ガラスモーフィズムデザインの家族共有アプリ。共有カレンダー、バックグラウンド更新対応の位置情報マップ、チェックリスト付きメモ、家族チャットを搭載。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

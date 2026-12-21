@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile storing display preferences and active family group pointer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Display name shown inside the family group (1-50 chars)." },
+        "colorKey": { "type": "string", "enum": ["SKY", "CORAL", "MINT", "AMBER", "IRIS", "ROSE"], "description": "Assigned member accent color token." },
+        "familyId": { "type": "string", "description": "Optional active family group document ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "colorKey", "createdAt", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "InviteCode",
+      "description": "Lookup document resolving a 6-character family invite code to a familyId.",
+      "type": "object",
+      "properties": {
+        "familyId": { "type": "string", "description": "Target family group document ID." },
+        "creatorUid": { "type": "string", "description": "UID of the user who created the family group." },
+        "familyName": { "type": "string", "description": "Human-readable name of the family group." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["familyId", "creatorUid", "familyName", "createdAt"]
+    },
+    "FamilyGroup": {
+      "title": "FamilyGroup",
+      "description": "Shared family workspace containing members, calendar events, notes, and chat messages.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Family group name (1-60 chars)." },
+        "inviteCode": { "type": "string", "description": "6-character uppercase alphanumeric invite code." },
+        "creatorUid": { "type": "string", "description": "UID of the creator." },
+        "memberUids": { "type": "array", "description": "Bounded list of current member UIDs (1-20)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["name", "inviteCode", "creatorUid", "memberUids", "createdAt", "updatedAt"]
+    },
+    "FamilyMember": {
+      "title": "FamilyMember",
+      "description": "Member profile and latest shared location state inside a family group.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID matching the document ID." },
+        "displayName": { "type": "string", "description": "Display name (1-50 chars)." },
+        "colorKey": { "type": "string", "enum": ["SKY", "CORAL", "MINT", "AMBER", "IRIS", "ROSE"] },
+        "sharingEnabled": { "type": "boolean", "description": "Whether background/automatic location sharing is active." },
+        "latitude": { "type": "number", "description": "Latest latitude (-90 to 90)." },
+        "longitude": { "type": "number", "description": "Latest longitude (-180 to 180)." },
+        "placeLabel": { "type": "string", "description": "Human-readable place/status label (0-80 chars)." },
+        "accuracyMeters": { "type": "number", "description": "Reported GPS accuracy in meters (0-50000)." },
+        "memberUids": { "type": "array", "description": "Denormalized family member UIDs for fast list rules." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "displayName", "colorKey", "sharingEnabled", "latitude", "longitude", "placeLabel", "accuracyMeters", "memberUids", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Shared family calendar event with color coding.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Event title (1-100 chars)." },
+        "dateKey": { "type": "string", "description": "ISO date YYYY-MM-DD." },
+        "startTime": { "type": "string", "description": "HH:mm or empty for all-day." },
+        "endTime": { "type": "string", "description": "HH:mm or empty." },
+        "allDay": { "type": "boolean", "description": "True if all-day event." },
+        "location": { "type": "string", "description": "Optional place string (0-120 chars)." },
+        "notes": { "type": "string", "description": "Optional details (0-500 chars)." },
+        "ownerMemberUid": { "type": "string", "description": "Assigned family member UID." },
+        "colorKey": { "type": "string", "enum": ["SKY", "CORAL", "MINT", "AMBER", "IRIS", "ROSE"] },
+        "creatorUid": { "type": "string", "description": "Creator UID." },
+        "memberUids": { "type": "array", "description": "Denormalized family member UIDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "dateKey", "startTime", "endTime", "allDay", "location", "notes", "ownerMemberUid", "colorKey", "creatorUid", "memberUids", "createdAt", "updatedAt"]
+    },
+    "SharedNote": {
+      "title": "SharedNote",
+      "description": "Shared family note or shopping checklist.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Note title (1-100 chars)." },
+        "noteType": { "type": "string", "enum": ["NOTE", "CHECKLIST"] },
+        "body": { "type": "string", "description": "Body text for NOTE type (0-2000 chars)." },
+        "checklistItems": { "type": "array", "description": "Bounded list of {text, checked} maps (0-50)." },
+        "pinned": { "type": "boolean", "description": "Pinned to top of list." },
+        "colorKey": { "type": "string", "enum": ["SKY", "CORAL", "MINT", "AMBER", "IRIS", "ROSE"] },
+        "authorUid": { "type": "string", "description": "Original creator UID." },
+        "updatedByName": { "type": "string", "description": "Display name of last editor." },
+        "memberUids": { "type": "array", "description": "Denormalized family member UIDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "noteType", "body", "checklistItems", "pinned", "colorKey", "authorUid", "updatedByName", "memberUids", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Family chat message or quick stamp.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "description": "Message body (1-1000 chars)." },
+        "senderUid": { "type": "string", "description": "Sender UID." },
+        "senderName": { "type": "string", "description": "Sender display name (1-50 chars)." },
+        "senderColorKey": { "type": "string", "enum": ["SKY", "CORAL", "MINT", "AMBER", "IRIS", "ROSE"] },
+        "messageType": { "type": "string", "enum": ["TEXT", "STAMP"] },
+        "memberUids": { "type": "array", "description": "Denormalized family member UIDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["text", "senderUid", "senderName", "senderColorKey", "messageType", "memberUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and active family group reference."
+    },
+    "/users/{userId}/privateEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Strictly owner-only personal calendar events."
+    },
+    "/users/{userId}/privateNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/SharedNote" },
+      "description": "Strictly owner-only personal notes and checklists."
+    },
+    "/inviteCodes/{code}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "Single-document lookup mapping 6-char invite codes to familyId."
+    },
+    "/families/{familyId}": {
+      "schema": { "$ref": "#/entities/FamilyGroup" },
+      "description": "Shared family group root document."
+    },
+    "/families/{familyId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/FamilyMember" },
+      "description": "Member profiles and shared location states."
+    },
+    "/families/{familyId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Shared family calendar events."
+    },
+    "/families/{familyId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/SharedNote" },
+      "description": "Shared notes and shopping checklists."
+    },
+    "/families/{familyId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time family chat messages."
+    }
+  }
+}

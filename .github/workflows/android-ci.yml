@@ -21,6 +21,8 @@ jobs:
     name: Build and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
 
     steps:
       - name: Checkout
@@ -57,9 +59,9 @@ jobs:
           EOF
           fi
 
-          # The real Maps key is private. Inject a CI-only manifest placeholder
-          # so both the APK build and the unit-test manifest can be processed.
-          sed -i '/testInstrumentationRunner =/a\    manifestPlaceholders["MAPS_API_KEY"] = "ci-placeholder"' app/build.gradle.kts
+          # Use the repository secret when available; otherwise keep CI buildable
+          # with a placeholder. The real key is never printed in the logs.
+          sed -i '/testInstrumentationRunner =/a\    manifestPlaceholders["MAPS_API_KEY"] = System.getenv("MAPS_API_KEY") ?: "ci-placeholder"' app/build.gradle.kts
 
           # AI Studio's debug signing config expects this file at the repository root.
           if [ ! -f debug.keystore ]; then

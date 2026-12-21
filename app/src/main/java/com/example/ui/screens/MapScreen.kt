@@ -37,11 +37,9 @@ import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material.icons.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -119,14 +117,12 @@ private fun MemberColor.toMarkerHue(): Float = when (this) {
 
 @Composable
 fun MapScreen(
-    isDeveloperMode: Boolean,
     familyId: String,
     currentUserId: String,
     members: List<FamilyMember>,
     preferencesStore: PreferencesStore,
     onUpdateMyLocation: (lat: Double, lon: Double, label: String, accuracy: Double) -> Unit,
     onSetSharingEnabled: (Boolean) -> Unit,
-    onSimulateMovement: () -> Unit,
     onShowMessage: (String) -> Unit,
     contentPadding: PaddingValues
 ) {
@@ -138,7 +134,7 @@ fun MapScreen(
     val hasMapsKey = remember {
         BuildConfig.MAPS_API_KEY.isNotBlank() && BuildConfig.MAPS_API_KEY != "MY_MAPS_API_KEY"
     }
-    val useGoogleMap = hasMapsKey && !isDeveloperMode
+    val useGoogleMap = hasMapsKey
 
     var selectedMemberUid by remember { mutableStateOf<String?>(members.firstOrNull()?.userId) }
     var zoom by remember { mutableFloatStateOf(1f) }
@@ -210,11 +206,6 @@ fun MapScreen(
     }
 
     fun startLocationFlow() {
-        if (isDeveloperMode) {
-            onSetSharingEnabled(true)
-            onSimulateMovement()
-            return
-        }
         if (!disclosureAccepted) {
             showDisclosureDialog = true
             return
@@ -475,37 +466,27 @@ fun MapScreen(
                                 color = tokens.primaryText
                             )
                             Text(
-                                text = when {
-                                    isDeveloperMode -> "開発者モードのためシミュレーションマップを表示中"
-                                    !hasMapsKey -> "SecretsでMAPS_API_KEYを設定するとGoogleマップを表示"
-                                    else -> "Googleマップ連携・バックグラウンド自動更新"
+                                text = if (!hasMapsKey) {
+                                    "SecretsでMAPS_API_KEYを設定するとGoogleマップを表示"
+                                } else {
+                                    "Googleマップ連携・バックグラウンド自動更新"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = tokens.secondaryText
                             )
                         }
-                        when {
-                            isDeveloperMode -> {
-                                GlassBadge(
-                                    text = stringResource(R.string.sim_map_badge),
-                                    color = WarningAmber,
-                                    icon = Icons.Outlined.Science
-                                )
-                            }
-                            !hasMapsKey -> {
-                                GlassBadge(
-                                    text = "APIキー未設定",
-                                    color = WarningAmber,
-                                    icon = Icons.Outlined.Map
-                                )
-                            }
-                            else -> {
-                                GlassBadge(
-                                    text = if (me?.sharingEnabled == true) "自動共有中" else "停止中",
-                                    color = if (me?.sharingEnabled == true) MemberMint else tokens.tertiaryText,
-                                    icon = Icons.Outlined.Navigation
-                                )
-                            }
+                        if (!hasMapsKey) {
+                            GlassBadge(
+                                text = "APIキー未設定",
+                                color = WarningAmber,
+                                icon = Icons.Outlined.Map
+                            )
+                        } else {
+                            GlassBadge(
+                                text = if (me?.sharingEnabled == true) "自動共有中" else "停止中",
+                                color = if (me?.sharingEnabled == true) MemberMint else tokens.tertiaryText,
+                                icon = Icons.Outlined.Navigation
+                            )
                         }
                     }
 
@@ -524,10 +505,8 @@ fun MapScreen(
                                     if (enabled) {
                                         startLocationFlow()
                                     } else {
-                                        if (!isDeveloperMode) {
-                                            LocationSharingService.stop(context)
-                                            scope.launch { preferencesStore.setBackgroundSharingActive(false) }
-                                        }
+                                        LocationSharingService.stop(context)
+                                        scope.launch { preferencesStore.setBackgroundSharingActive(false) }
                                         onSetSharingEnabled(false)
                                     }
                                 },
@@ -540,39 +519,21 @@ fun MapScreen(
                             )
                         }
 
-                        if (isDeveloperMode) {
-                            GlassCard(
-                                onClick = onSimulateMovement,
-                                shape = CircleShape,
-                                shadowElevation = 2.dp,
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
-                                modifier = Modifier.testTag("simulate_location_button")
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(Icons.Rounded.Refresh, null, tint = WarningAmber, modifier = Modifier.size(15.dp))
-                                    Text("移動テスト", style = MaterialTheme.typography.labelSmall, color = tokens.primaryText)
+                        IconButton(
+                            onClick = {
+                                if (LocationSharingService.hasForegroundLocationPermission(context)) {
+                                    LocationSharingService.fetchCurrentLocationOnce(
+                                        context = context,
+                                        onResult = { lat, lon, acc, label -> onUpdateMyLocation(lat, lon, label, acc) },
+                                        onError = { msg -> onShowMessage(msg) }
+                                    )
+                                } else {
+                                    startLocationFlow()
                                 }
-                            }
-                        } else {
-                            IconButton(
-                                onClick = {
-                                    if (LocationSharingService.hasForegroundLocationPermission(context)) {
-                                        LocationSharingService.fetchCurrentLocationOnce(
-                                            context = context,
-                                            onResult = { lat, lon, acc, label -> onUpdateMyLocation(lat, lon, label, acc) },
-                                            onError = { msg -> onShowMessage(msg) }
-                                        )
-                                    } else {
-                                        startLocationFlow()
-                                    }
-                                },
-                                modifier = Modifier.testTag("refresh_gps_button")
-                            ) {
-                                Icon(Icons.Outlined.MyLocation, "現在地を更新", tint = tokens.accentBlue)
-                            }
+                            },
+                            modifier = Modifier.testTag("refresh_gps_button")
+                        ) {
+                            Icon(Icons.Outlined.MyLocation, "現在地を更新", tint = tokens.accentBlue)
                         }
                     }
                 }

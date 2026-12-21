@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -49,17 +48,14 @@ import androidx.compose.ui.unit.dp
 import com.example.data.FamilyGroup
 import com.example.data.FamilyMember
 import com.example.data.MemberColor
-import com.example.ui.components.GlassBadge
 import com.example.ui.components.GlassCard
 import com.example.ui.components.GlassPrimaryButton
 import com.example.ui.components.MemberAvatar
 import com.example.ui.theme.LocalGlassTokens
-import com.example.ui.theme.WarningAmber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FamilySettingsSheet(
-    isDeveloperMode: Boolean,
     familyGroup: FamilyGroup?,
     currentMember: FamilyMember?,
     members: List<FamilyMember>,
@@ -95,9 +91,6 @@ fun FamilySettingsSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("家族グループ・設定", style = MaterialTheme.typography.titleLarge, color = tokens.primaryText)
-                if (isDeveloperMode) {
-                    GlassBadge("開発者モード", WarningAmber, icon = Icons.Outlined.Code)
-                }
             }
 
             if (familyGroup != null) {
@@ -212,7 +205,7 @@ fun FamilySettingsSheet(
             ) {
                 Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text(if (isDeveloperMode) "ログイン画面に戻る" else "ログアウト")
+                Text("ログアウト")
             }
 
             Spacer(Modifier.height(16.dp))

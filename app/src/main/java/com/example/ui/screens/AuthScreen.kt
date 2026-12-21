@@ -1,10 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Checklist
-import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -73,8 +67,7 @@ import com.example.ui.theme.MemberSky
 
 @Composable
 fun AuthScreen(
-    onGoogleAuthSuccess: () -> Unit,
-    onEnterDeveloperMode: () -> Unit
+    onGoogleAuthSuccess: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -224,50 +217,6 @@ fun AuthScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
-
-                        // Developer Mode button (No login required)
-                        val devBorder = Brush.linearGradient(
-                            listOf(tokens.borderTop, tokens.accentBlue.copy(alpha = 0.35f))
-                        )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(tokens.chipFill)
-                                .border(1.dp, devBorder, RoundedCornerShape(18.dp))
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = ripple(color = tokens.accentBlue.copy(alpha = 0.25f)),
-                                    onClick = onEnterDeveloperMode
-                                )
-                                .testTag("developer_mode_button")
-                                .padding(horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Code,
-                                contentDescription = null,
-                                tint = tokens.accentBlue,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.login_developer_mode),
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    color = tokens.primaryText,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            )
-                        }
-
-                        Text(
-                            text = stringResource(R.string.login_developer_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = tokens.tertiaryText,
-                            textAlign = TextAlign.Center
-                        )
                     }
                 }
             }

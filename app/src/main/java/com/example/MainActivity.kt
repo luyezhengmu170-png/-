@@ -65,7 +65,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.auth.signOutUser
-import com.example.data.DeveloperLocalFamilyRepository
 import com.example.data.FamilyRepository
 import com.example.data.FirestoreFamilyRepository
 import com.example.data.PreferencesStore
@@ -114,48 +113,24 @@ private fun SoraHomeApp() {
     val preferencesStore = remember(context) { PreferencesStore(context.applicationContext) }
 
     var firebaseUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    var developerMode by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             firebaseUser = auth.currentUser
-            if (auth.currentUser != null) {
-                developerMode = false
-            }
         }
         Firebase.auth.addAuthStateListener(listener)
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
-    val mode = when {
-        firebaseUser != null -> SessionMode.GOOGLE_AUTH
-        developerMode -> SessionMode.DEVELOPER_MODE
-        else -> SessionMode.LOGGED_OUT
-    }
+    val mode = if (firebaseUser != null) SessionMode.GOOGLE_AUTH else SessionMode.LOGGED_OUT
 
     when (mode) {
         SessionMode.LOGGED_OUT -> {
             AuthScreen(
                 onGoogleAuthSuccess = {
-                    developerMode = false
                     firebaseUser = Firebase.auth.currentUser
-                },
-                onEnterDeveloperMode = {
-                    developerMode = true
                 }
             )
-        }
-        SessionMode.DEVELOPER_MODE -> {
-            key("developer_mode_session") {
-                val devRepo = remember { DeveloperLocalFamilyRepository() }
-                FamilyHubHost(
-                    sessionKey = "developer_mode",
-                    familyId = "dev_family_sora",
-                    repository = devRepo,
-                    preferencesStore = preferencesStore,
-                    onExitSession = { developerMode = false }
-                )
-            }
         }
         SessionMode.GOOGLE_AUTH -> {
             val uid = firebaseUser!!.uid
@@ -334,7 +309,6 @@ private fun FamilyHubHost(
                             Crossfade(targetState = selectedTab, label = "tab_crossfade") { tab ->
                                 when (tab) {
                                     "home" -> HomeScreen(
-                                        isDeveloperMode = vm.isDeveloperMode,
                                         familyGroup = familyGroup,
                                         members = members,
                                         events = events,
@@ -354,7 +328,6 @@ private fun FamilyHubHost(
                                         contentPadding = innerPadding
                                     )
                                     "map" -> MapScreen(
-                                        isDeveloperMode = vm.isDeveloperMode,
                                         familyId = familyId,
                                         currentUserId = vm.currentUserId,
                                         members = members,
@@ -363,7 +336,6 @@ private fun FamilyHubHost(
                                             vm.updateMyLocation(lat, lon, label, acc)
                                         },
                                         onSetSharingEnabled = { vm.setSharingEnabled(it) },
-                                        onSimulateMovement = { vm.triggerSimulatedMovement() },
                                         onShowMessage = { vm.showToast(it) },
                                         contentPadding = PaddingValues(
                                             top = innerPadding.calculateTopPadding(),
@@ -403,7 +375,6 @@ private fun FamilyHubHost(
 
     if (showSettings) {
         FamilySettingsSheet(
-            isDeveloperMode = vm.isDeveloperMode,
             familyGroup = familyGroup,
             currentMember = currentMember,
             members = members,

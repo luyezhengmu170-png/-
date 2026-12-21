@@ -35,7 +35,6 @@ class FirestoreFamilyRepository(
 
     private val auth = Firebase.auth
 
-    override val isDeveloperMode: Boolean = false
     override val currentUserId: String
         get() = auth.currentUser?.uid ?: ""
 

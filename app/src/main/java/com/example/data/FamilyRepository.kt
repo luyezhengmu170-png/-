@@ -3,11 +3,9 @@ package com.example.data
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Shared contract used by both production FirestoreFamilyRepository (Google Sign-In)
- * and DeveloperLocalFamilyRepository (unauthenticated developer preview with simulated map).
+ * Contract for family sharing data operations backed by Firestore (Google Sign-In).
  */
 interface FamilyRepository {
-    val isDeveloperMode: Boolean
     val currentUserId: String
 
     fun observeUserProfile(): Flow<UserProfile?>

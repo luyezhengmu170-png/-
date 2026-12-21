@@ -25,7 +25,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Checklist
-import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Lock
@@ -61,12 +60,10 @@ import com.example.ui.theme.LocalGlassTokens
 import com.example.ui.theme.MemberCoral
 import com.example.ui.theme.MemberIris
 import com.example.ui.theme.MemberMint
-import com.example.ui.theme.WarningAmber
 import com.example.utils.TimeFormatters
 
 @Composable
 fun HomeScreen(
-    isDeveloperMode: Boolean,
     familyGroup: FamilyGroup?,
     members: List<FamilyMember>,
     events: List<CalendarEvent>,
@@ -116,13 +113,6 @@ fun HomeScreen(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        if (isDeveloperMode) {
-                            GlassBadge(
-                                text = stringResource(R.string.dev_mode_badge),
-                                color = WarningAmber,
-                                icon = Icons.Outlined.Code
-                            )
-                        }
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
@@ -213,7 +203,7 @@ fun HomeScreen(
                         color = tokens.primaryText
                     )
                     GlassBadge(
-                        text = if (isDeveloperMode) "シミュレーション" else "${members.count { it.sharingEnabled }}人共有中",
+                        text = "${members.count { it.sharingEnabled }}人共有中",
                         color = MemberMint,
                         icon = Icons.Outlined.LocationOn
                     )

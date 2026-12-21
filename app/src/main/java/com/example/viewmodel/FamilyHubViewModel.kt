@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.CalendarEvent
 import com.example.data.ChatMessage
-import com.example.data.DeveloperLocalFamilyRepository
 import com.example.data.FamilyGroup
 import com.example.data.FamilyMember
 import com.example.data.FamilyRepository
@@ -30,7 +29,6 @@ class FamilyHubViewModel(
     val familyId: String
 ) : ViewModel() {
 
-    val isDeveloperMode: Boolean = repository.isDeveloperMode
     val currentUserId: String = repository.currentUserId
 
     private val _toastMessage = MutableStateFlow<String?>(null)
@@ -232,33 +230,5 @@ class FamilyHubViewModel(
                 _toastMessage.value = err.localizedMessage ?: "更新できませんでした"
             }
         }
-    }
-
-    private val simStops = listOf(
-        Triple(35.6812, 139.7671, "丸の内オフィス"),
-        Triple(35.6762, 139.7490, "自宅"),
-        Triple(35.6895, 139.7600, "市立小学校"),
-        Triple(35.6695, 139.7630, "ピアノ教室"),
-        Triple(35.6725, 139.7720, "スーパー前"),
-        Triple(35.6850, 139.7520, "中央公園")
-    )
-    private var simTick = 0
-
-    fun triggerSimulatedMovement() {
-        val devRepo = repository as? DeveloperLocalFamilyRepository ?: return
-        simTick++
-        val list = (members.value as? UiState.Success)?.data ?: return
-        list.forEachIndexed { idx, member ->
-            val stop = simStops[(simTick + idx) % simStops.size]
-            val jitterLat = (idx - 1.5) * 0.0008
-            val jitterLon = (idx % 2 - 0.5) * 0.0010
-            devRepo.simulateFamilyMovement(
-                memberUid = member.userId,
-                latitude = stop.first + jitterLat,
-                longitude = stop.second + jitterLon,
-                placeLabel = stop.third
-            )
-        }
-        _toastMessage.value = "シミュレーション位置を更新しました"
     }
 }

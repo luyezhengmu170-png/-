@@ -49,8 +49,7 @@ enum class MessageType {
 
 enum class SessionMode {
     LOGGED_OUT,
-    GOOGLE_AUTH,
-    DEVELOPER_MODE
+    GOOGLE_AUTH
 }
 
 enum class VisibilityScope(val labelJa: String) {
